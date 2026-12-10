@@ -65,6 +65,38 @@ function dirLabel(dirPath: string): string {
   return basename(dirPath);
 }
 
+export interface PopOutDeps {
+  framed: boolean;
+  /** Saves the current buffer; false when nothing was saved. */
+  save: () => Promise<boolean>;
+  /** Opens the current edit URL in a new tab; null when blocked. */
+  open: () => Window | null;
+  /** Returns this frame to browsing. */
+  leave: () => void;
+  status: (msg: string, isError?: boolean) => void;
+}
+
+/**
+ * Pop the editor out of the sidebar: save the current buffer, open it in a new
+ * tab, then return the sidebar to browsing. Stays put when the save fails (the
+ * status line already says why) or the tab is blocked. Returns whether it left.
+ */
+export async function popOutToTab(d: PopOutDeps): Promise<boolean> {
+  if (!d.framed) {
+    d.status('Already in a tab');
+    return false;
+  }
+  if (!(await d.save())) return false;
+  const tab = d.open();
+  if (!tab) {
+    d.status('Saved, but the new tab was blocked', true);
+    return false;
+  }
+  tab.opener = null;
+  d.leave();
+  return true;
+}
+
 /** Show the editor for a given content path. */
 export async function showEditor(
   target: HTMLElement,
@@ -76,6 +108,8 @@ export async function showEditor(
   contentPaths: string[],
 ): Promise<void> {
   const contentPath = contentPathFor(dirPath);
+  /** In a sidebar (barouse or sidepod iframe) rather than a top-level tab. */
+  const framed = window.parent !== window;
 
   target.innerHTML = `<div class="editor-loading">Loading editor...</div>`;
 
@@ -87,7 +121,8 @@ export async function showEditor(
   try {
     const [v, file] = await Promise.all([
       loadVeditor(),
-      getFileContent(host, token, owner, repo, contentPath),
+      // no-store: a just-popped-out tab must not read the pre-save copy from the HTTP cache.
+      getFileContent(host, token, owner, repo, contentPath, { noStore: true }),
     ]);
     ved = v;
     content = file.content;
@@ -108,6 +143,7 @@ export async function showEditor(
       <header>
         <a class="filename" href="https://${escapeHtml(host)}/${escapeHtml(owner)}/${escapeHtml(repo)}/blob/main/${escapeHtml(contentPath)}" target="_blank" rel="noopener noreferrer">${escapeHtml(contentPath)}</a>
         <span id="status-msg"></span>
+        ${framed ? '<button type="button" class="popout-btn" title="Save, open in a new tab, and return the sidebar to browsing (:popout)">⇱ Pop out</button>' : ''}
       </header>
       <div id="editor-container"></div>
     </div>
@@ -126,6 +162,24 @@ export async function showEditor(
   function handleQuit(): void {
     const browseHash = dirPath ? `#/${dirPath}` : '#/';
     location.hash = browseHash;
+  }
+
+  let poppingOut = false;
+  async function popOut(): Promise<void> {
+    if (poppingOut) return;
+    poppingOut = true;
+    try {
+      await popOutToTab({
+        framed,
+        save: () => ved.requestSave(),
+        // onBufferSwitch keeps the hash on the buffer showing, so location.href is its edit URL.
+        open: () => window.open(location.href, '_blank'),
+        leave: handleQuit,
+        status: showStatus,
+      });
+    } finally {
+      poppingOut = false;
+    }
   }
 
   // --- Multi-buffer callbacks (shared across all buffers) ---
@@ -173,7 +227,7 @@ export async function showEditor(
 
   async function onLoadDocument(id: string) {
     const path = contentPathFor(id);
-    const file = await getFileContent(host, token, owner, repo, path);
+    const file = await getFileContent(host, token, owner, repo, path, { noStore: true });
     return {
       content: file.content,
       label: dirLabel(id),
@@ -191,9 +245,12 @@ export async function showEditor(
 
   const initialCallbacks = makeBufferCallbacks(dirPath, sha, content);
 
+  target.querySelector('.popout-btn')?.addEventListener('click', () => { void popOut(); });
+
   const container = document.getElementById('editor-container')!;
   ved.createEditor(container, content, initialCallbacks, {
     storagePrefix: 'metabrowse',
+    exCommands: { popout: () => { void popOut(); } },
     autoSaveMs: ved.getAutoSaveMs(),
     initialBufferId: dirPath,
     initialBufferLabel: dirLabel(dirPath),
