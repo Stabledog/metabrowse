@@ -731,6 +731,22 @@ body:has(.editor-screen) {
   margin-left: auto;
 }
 
+.editor-screen .popout-btn {
+  background: transparent;
+  border: 1px solid #45475a;
+  border-radius: 4px;
+  color: #cdd6f4;
+  font-size: 0.8rem;
+  padding: 0.15rem 0.5rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.editor-screen .popout-btn:hover {
+  border-color: #89b4fa;
+  color: #89b4fa;
+}
+
 .editor-screen #status-msg.success {
   color: #a6e3a1;
 }
