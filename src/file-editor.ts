@@ -7,7 +7,7 @@
  */
 
 import { ApiError, DEFAULT_HOST, branchExists, checkRepo, getFileContent, updateFileContent } from './github.ts';
-import { loadVeditor, showAppVersion, showEditorStatus } from './editor.ts';
+import { loadVeditor, showAppVersion, showEditorStatus, SAVE_BUTTON_HTML, wireSaveButton } from './editor.ts';
 import {
   parseBlobHash, resolveRef, detectLineEndings, toEditorText, toFileText, describeSaveError,
   veditorSupported, MIN_VEDITOR, UPSTREAM_CHANGED, UPSTREAM_DELETED,
@@ -137,6 +137,7 @@ export async function initFileEditor(target: HTMLElement): Promise<void> {
         <a class="filename" href="${escapeHtml(blobUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(path)}</a>
         <span class="file-ref">${escapeHtml(`${owner}/${repo} @ ${ref}`)}</span>
         <span id="status-msg"></span>
+        ${SAVE_BUTTON_HTML}
       </header>
       <div id="editor-container"></div>
     </div>
@@ -301,6 +302,8 @@ export async function initFileEditor(target: HTMLElement): Promise<void> {
     closeEditor(target);
   };
 
+  wireSaveButton(screen, () => ved.requestSave());
+
   const container = document.getElementById('editor-container')!;
   ved.createEditor(container, editorText, { onSave, onQuit, onChange }, {
     storagePrefix: 'metabrowse',
@@ -385,7 +388,8 @@ function offerDraft(
 
 /**
  * Ask for a commit message in a bar under the editor. Resolves the message on
- * Enter (the default if left empty), or null on Escape.
+ * Enter or Commit (the default if left empty), or null on Escape or Cancel.
+ * The buttons are for phones, which have no Esc key.
  */
 function promptCommitMessage(screen: HTMLElement, defaultMessage: string): Promise<string | null> {
   screen.querySelector('.commit-prompt')?.remove();
@@ -394,6 +398,10 @@ function promptCommitMessage(screen: HTMLElement, defaultMessage: string): Promi
   bar.innerHTML = `
     <label for="commit-message">Commit message:</label>
     <input id="commit-message" type="text" spellcheck="false" autocomplete="off" />
+    <span class="commit-prompt-btns">
+      <button type="button" class="draft-prompt-btn commit-prompt-commit">Commit</button>
+      <button type="button" class="draft-prompt-btn commit-prompt-cancel">Cancel</button>
+    </span>
     <span class="commit-prompt-hint">Enter to commit · Esc to cancel</span>
   `;
   screen.appendChild(bar);
@@ -415,6 +423,10 @@ function promptCommitMessage(screen: HTMLElement, defaultMessage: string): Promi
       bar.remove();
       resolve(result);
     };
+    bar.querySelector('.commit-prompt-commit')!.addEventListener('click', () => {
+      finish(input.value.trim() || defaultMessage);
+    });
+    bar.querySelector('.commit-prompt-cancel')!.addEventListener('click', () => finish(null));
     input.addEventListener('keydown', (e) => {
       // Keep keys away from veditor's and the page's own handlers.
       e.stopPropagation();
