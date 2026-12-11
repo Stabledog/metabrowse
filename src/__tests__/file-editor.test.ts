@@ -165,6 +165,30 @@ describe('file editor: saving', () => {
     expect(files['docs/a.md'].text).toBe('one\r\ntwo\r\nthree\r\n');
   });
 
+  it('the header Save button and the bar\'s Commit button commit, without keys (phones)', async () => {
+    await open();
+    fake.type('three\n');
+    document.querySelector<HTMLButtonElement>('.editor-save-btn')!.click();
+    await tick();
+    document.querySelector<HTMLButtonElement>('.commit-prompt-commit')!.click();
+    await tick(); await tick();
+    expect(puts[0]).toMatchObject({ message: 'Update a.md via veditor', branch: 'feature/x' });
+    expect(fake.isDirty()).toBe(false);
+    expect(status()).toBe('Committed to feature/x');
+  });
+
+  it('the bar\'s Cancel button is Esc: nothing sent, still dirty', async () => {
+    await open();
+    fake.type('x');
+    const done = fake.requestSave();
+    await tick();
+    document.querySelector<HTMLButtonElement>('.commit-prompt-cancel')!.click();
+    expect(await done).toBe(false);
+    expect(puts).toHaveLength(0);
+    expect(fake.isDirty()).toBe(true);
+    expect(status()).toBe('Not committed');
+  });
+
   it('returns false on Esc at the commit bar: nothing sent, still dirty', async () => {
     await open();
     fake.type('x');

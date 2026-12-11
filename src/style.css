@@ -713,6 +713,7 @@ body:has(.editor-screen) {
 
 .editor-screen header {
   display: flex;
+  flex-wrap: wrap; /* a phone is too narrow for path, ref, status and buttons on one line */
   align-items: center;
   gap: 0.75rem;
   padding: 0.5rem 0.75rem;
@@ -731,7 +732,7 @@ body:has(.editor-screen) {
   margin-left: auto;
 }
 
-.editor-screen .popout-btn {
+.editor-screen .editor-header-btn {
   background: transparent;
   border: 1px solid #45475a;
   border-radius: 4px;
@@ -742,7 +743,7 @@ body:has(.editor-screen) {
   white-space: nowrap;
 }
 
-.editor-screen .popout-btn:hover {
+.editor-screen .editor-header-btn:hover {
   border-color: #89b4fa;
   color: #89b4fa;
 }
@@ -1158,6 +1159,7 @@ body:has(.editor-screen) {
 
 .commit-prompt {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
   padding: 0.5rem 1rem;
@@ -1168,6 +1170,7 @@ body:has(.editor-screen) {
 
 .commit-prompt input {
   flex: 1;
+  min-width: 10rem;
   padding: 0.2rem 0.4rem;
   border: 1px solid #a6adc8;
   border-radius: 3px;
@@ -1175,6 +1178,20 @@ body:has(.editor-screen) {
   color: #cdd6f4;
   font-family: 'JetBrains Mono', 'Fira Code', monospace;
   font-size: 0.85rem;
+}
+
+.commit-prompt-btns {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+/* Esc/Enter hints mean nothing without a keyboard: the buttons say it. */
+@media (pointer: coarse) {
+  .commit-prompt-hint { display: none; }
+  /* Finger-sized targets */
+  .editor-screen .editor-header-btn,
+  .commit-prompt .draft-prompt-btn { padding: 0.45rem 0.9rem; font-size: 0.9rem; }
 }
 
 .commit-prompt-hint {
@@ -1200,6 +1217,7 @@ body:has(.editor-screen) {
    of the screen, and all of it while there's no editor yet. */
 .draft-prompt.with-text {
   flex: 3 1 0;
+  flex-wrap: nowrap; /* .commit-prompt wraps; a column must not */
   min-height: 10rem;
   flex-direction: column;
   align-items: stretch;

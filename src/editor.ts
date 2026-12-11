@@ -97,6 +97,18 @@ export async function popOutToTab(d: PopOutDeps): Promise<boolean> {
   return true;
 }
 
+/**
+ * The header's Save button: on a phone (no keyboard for :w or Ctrl+S) it is the
+ * only visible way to save. Same as :w.
+ */
+export const SAVE_BUTTON_HTML =
+  '<button type="button" class="editor-header-btn editor-save-btn" title="Save (:w)">Save</button>';
+
+/** Wire the header's Save button to veditor's save. */
+export function wireSaveButton(root: HTMLElement, save: () => unknown): void {
+  root.querySelector('.editor-save-btn')?.addEventListener('click', () => { void save(); });
+}
+
 /** Show the editor for a given content path. */
 export async function showEditor(
   target: HTMLElement,
@@ -143,7 +155,8 @@ export async function showEditor(
       <header>
         <a class="filename" href="https://${escapeHtml(host)}/${escapeHtml(owner)}/${escapeHtml(repo)}/blob/main/${escapeHtml(contentPath)}" target="_blank" rel="noopener noreferrer">${escapeHtml(contentPath)}</a>
         <span id="status-msg"></span>
-        ${framed ? '<button type="button" class="popout-btn" title="Save, open in a new tab, and return the sidebar to browsing (:popout)">⇱ Pop out</button>' : ''}
+        ${SAVE_BUTTON_HTML}
+        ${framed ? '<button type="button" class="editor-header-btn popout-btn" title="Save, open in a new tab, and return the sidebar to browsing (:popout)">⇱ Pop out</button>' : ''}
       </header>
       <div id="editor-container"></div>
     </div>
@@ -245,6 +258,7 @@ export async function showEditor(
 
   const initialCallbacks = makeBufferCallbacks(dirPath, sha, content);
 
+  wireSaveButton(target, () => ved.requestSave());
   target.querySelector('.popout-btn')?.addEventListener('click', () => { void popOut(); });
 
   const container = document.getElementById('editor-container')!;
