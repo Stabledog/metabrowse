@@ -6,6 +6,7 @@ import { setVeditorVersion } from './status-bar.ts';
 import { escapeHtml, errorMessage, basename, contentPathFor } from './utils.ts';
 import { APP_VERSION } from './version.ts';
 import type { VEditorCallbacks } from './veditor.d.ts';
+import { wireUrlDrop } from './editor-drop.ts';
 
 // veditor base URL — must be set via VITE_VEDITOR_BASE at build time.
 const VEDITOR_BASE = import.meta.env.VITE_VEDITOR_BASE as string | undefined;
@@ -269,5 +270,6 @@ export async function showEditor(
     initialBufferId: dirPath,
     initialBufferLabel: dirLabel(dirPath),
   });
+  wireUrlDrop(container, ved.insertLineBelowCursor);
   showAppVersion(container);
 }
