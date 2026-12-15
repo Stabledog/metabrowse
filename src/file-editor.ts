@@ -17,6 +17,7 @@ import {
 } from './drafts.ts';
 import { escapeHtml, errorMessage, basename } from './utils.ts';
 import { logInfo, logError } from './logging-client.ts';
+import { wireUrlDrop } from './editor-drop.ts';
 
 const LS_TOKEN = 'notehub:token';
 const LS_HOST = 'notehub:host';
@@ -311,6 +312,7 @@ export async function initFileEditor(target: HTMLElement): Promise<void> {
     initialBufferId: path,
     initialBufferLabel: name,
   });
+  wireUrlDrop(container, ved.insertLineBelowCursor);
   showAppVersion(container);
   state = 'editing';
   if (restoreText !== null) {

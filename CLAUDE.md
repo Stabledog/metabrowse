@@ -83,6 +83,7 @@ The SPA implements a modular pipeline that runs entirely in the browser:
 ### Editor Integration (`editor.ts`)
 - Launches veditor.web (CodeMirror 6 + vim mode) in a new tab
 - Loaded at runtime from GitHub Pages via dynamic `import()`
+- URL drops into either editor (`editor-drop.ts`): a drop carrying only URLs, including the Windows `.url` format Edge sends (`[InternetShortcut]`), inserts each URL on its own line below the cursor via veditor's `insertLineBelowCursor`. Anything else falls through to CodeMirror's default drop. Same logic as notehub.web's editor drop handler
 
 ### File Editor Route (`file-editor.ts`, `blob-route.ts`)
 - `#/blob/<owner>/<repo>/<ref...>/<path...>` edits one file on any repo the token can reach. `main.ts` dispatches to it before `init()`, so it never needs a content repo; the browse router reserves `blob/` like `edit/`. Both use `isBlobHash`: if they disagreed, `handleRoute`'s reload would loop

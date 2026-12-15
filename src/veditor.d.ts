@@ -52,3 +52,5 @@ export function requestSave(): Promise<boolean>;
 export function requestQuit(force?: boolean): void;
 export function hashTarget(url: string): string;
 export function getAutoSaveMs(): number;
+/** Insert text on a new line below the cursor's line; absent on older veditor bundles. */
+export const insertLineBelowCursor: ((text: string) => void) | undefined;
