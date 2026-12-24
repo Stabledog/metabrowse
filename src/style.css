@@ -1,3 +1,9 @@
+/* Form controls default to a fixed 13.33px; this is the same size at 100%
+   but scales with the text-size setting (#13). Rules that set their own size win. */
+button, input, select, textarea {
+  font-size: 0.8333rem;
+}
+
 /* === Auth screen (shown before content loads) === */
 
 .auth-screen {
@@ -30,7 +36,8 @@
   color: #555;
 }
 
-.auth-screen input {
+.auth-screen input,
+.auth-screen select {
   padding: 8px;
   border: 1px solid #ddd;
   border-radius: 4px;
@@ -52,6 +59,18 @@
 
 .auth-screen button:hover {
   background: #2980b9;
+}
+
+.auth-screen button.auth-cancel {
+  background: #95a5a6;
+}
+
+.auth-screen button.auth-cancel:hover {
+  background: #7f8c8d;
+}
+
+.auth-hint {
+  color: #999;
 }
 
 .loading {
@@ -237,7 +256,9 @@ h1.breadcrumbs {
   font-weight: 500;
   font-size: 0.63em;
   transition: background-color 0.2s, transform 0.1s;
-  white-space: nowrap;
+  /* Pills move to a new row first; only one longer than a whole row wraps
+     inside itself (large text size, narrow sidebar) instead of being clipped. */
+  overflow-wrap: anywhere;
 }
 
 .child-link:hover {
@@ -248,6 +269,7 @@ h1.breadcrumbs {
 
 .child-link-wrap {
   display: inline-flex;
+  max-width: 100%;
   align-items: center;
 }
 
@@ -286,6 +308,7 @@ h1.breadcrumbs {
 
 .links a {
   color: #3498db;
+  overflow-wrap: anywhere; /* long bare URLs break instead of widening the page */
   text-decoration: none;
   transition: color 0.2s;
   font-size: 0.85em;
@@ -413,6 +436,7 @@ h1.breadcrumbs {
 }
 
 .group-links a {
+  overflow-wrap: anywhere;
   color: #3498db;
   text-decoration: none;
   transition: color 0.2s;
@@ -463,6 +487,7 @@ h1.breadcrumbs {
 }
 
 .sublevel-links a {
+  overflow-wrap: anywhere;
   color: #3498db;
   text-decoration: none;
   transition: color 0.2s;
@@ -545,6 +570,7 @@ h1.breadcrumbs {
 
 .search-input {
   flex: 1;
+  min-width: 0; /* let it shrink so the Global toggle stays visible in a narrow sidebar */
   padding: 4px 8px;
   border: 1px solid #ddd;
   border-radius: 3px;
@@ -773,7 +799,7 @@ body:has(.editor-screen) {
   left: 8px;
   padding: 3px 0;
   font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: #6c7086;
   pointer-events: none;
   white-space: nowrap;
@@ -813,7 +839,7 @@ body:has(.editor-screen) {
   display: flex;
   flex-direction: column;
   font-family: monospace;
-  font-size: 13px;
+  font-size: 0.8125rem;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
 }
 
@@ -824,7 +850,7 @@ body:has(.editor-screen) {
   border-radius: 2px;
   padding: 2px 4px;
   font-family: monospace;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .tree-panel input:focus {
@@ -892,7 +918,7 @@ body:has(.editor-screen) {
   background: none;
   border: none;
   color: #e0e0e0;
-  font-size: 20px;
+  font-size: 1.25rem;
   cursor: pointer;
   padding: 0;
   width: 30px;
@@ -902,7 +928,7 @@ body:has(.editor-screen) {
 .tree-panel-toolbar {
   padding: 8px 10px;
   border-bottom: 1px solid #444;
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: #888;
   line-height: 1.4;
 }
@@ -910,7 +936,7 @@ body:has(.editor-screen) {
 .tree-panel-pathbar {
   padding: 4px 10px;
   border-bottom: 1px solid #444;
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: #aaa;
   font-style: italic;
   min-height: 18px;
@@ -927,7 +953,7 @@ body:has(.editor-screen) {
   padding: 8px 10px;
   border-bottom: 1px solid #444;
   min-height: 20px;
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: #888;
 }
 
@@ -945,7 +971,7 @@ body:has(.editor-screen) {
   border: 1px solid #555;
   border-radius: 2px;
   cursor: pointer;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .tree-footer button.tree-delete-btn {
@@ -995,7 +1021,7 @@ body:has(.editor-screen) {
   border-radius: 4px;
   width: 350px;
   font-family: monospace;
-  font-size: 13px;
+  font-size: 0.8125rem;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
 }
 
@@ -1016,7 +1042,7 @@ body:has(.editor-screen) {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: #aaa;
 }
 
@@ -1027,7 +1053,7 @@ body:has(.editor-screen) {
   border-radius: 2px;
   padding: 6px 8px;
   font-family: monospace;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .drop-modal-form input:focus {
@@ -1048,7 +1074,7 @@ body:has(.editor-screen) {
   border: 1px solid #555;
   border-radius: 2px;
   font-family: monospace;
-  font-size: 13px;
+  font-size: 0.8125rem;
   cursor: pointer;
 }
 
@@ -1083,7 +1109,7 @@ body:has(.editor-screen) {
 }
 
 .drop-grid-head {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: #aaa;
   padding-bottom: 2px;
 }
@@ -1098,7 +1124,7 @@ body:has(.editor-screen) {
   overflow: hidden;
   white-space: nowrap;
   color: #7dd3fc;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .drop-modal-cancel {
@@ -1114,7 +1140,7 @@ body:has(.editor-screen) {
 .update-confirm-warning {
   color: #f59e0b;
   font-weight: bold;
-  font-size: 12px;
+  font-size: 0.75rem;
   padding: 8px 0;
   line-height: 1.4;
 }
@@ -1136,7 +1162,7 @@ body:has(.editor-screen) {
   border-radius: 4px;
   padding: 8px 16px;
   font-family: monospace;
-  font-size: 13px;
+  font-size: 0.8125rem;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
   opacity: 0;
   transition: opacity 0.3s, transform 0.3s;

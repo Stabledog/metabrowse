@@ -21,6 +21,7 @@ import { startNavigation } from './lifecycle.ts';
 import { detectBarouse, handleOpenAll, handleCapture, handleUpdate, handleSendFavorites, handleDownloadFavorites, cachePageLines } from './workspace.ts';
 import { escapeHtml, escapeAttr, errorMessage, basename, contentPathFor } from './utils.ts';
 import type { WorkspaceConfig } from './workspace.ts';
+import { UI_SCALES, getUiScale, setUiScale } from './ui-scale.ts';
 
 const LS_TOKEN = 'notehub:token';
 const LS_HOST = 'notehub:host';
@@ -83,10 +84,21 @@ function showAuth(error?: string): void {
         <label>Personal Access Token
           <input type="password" id="pat" value="${escapeAttr(savedToken)}" placeholder="ghp_..." required />
         </label>
+        <label>Text size <span class="auth-hint">(this device, applies at once)</span>
+          <select id="ui-scale">${UI_SCALES.map(p =>
+            `<option value="${p}"${p === getUiScale() ? ' selected' : ''}>${p}%</option>`).join('')}</select>
+        </label>
         <button type="submit">Connect</button>
+        ${token ? '<button type="button" id="auth-cancel" class="auth-cancel">Back</button>' : ''}
       </form>
     </div>
   `;
+
+  document.getElementById('ui-scale')!.addEventListener('change', (e) => {
+    setUiScale(Number((e.target as HTMLSelectElement).value));
+  });
+  // Back without reconnecting, e.g. after only changing the text size
+  document.getElementById('auth-cancel')?.addEventListener('click', () => { void loadApp(); });
 
   document.getElementById('auth-form')!.addEventListener('submit', async (e) => {
     e.preventDefault();

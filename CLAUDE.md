@@ -96,6 +96,13 @@ The SPA implements a modular pipeline that runs entirely in the browser:
 - Drafts (`drafts.ts`): veditor's `onChange` → debounced `localStorage` write, also on `pagehide`. An existing draft is offered before the editor opens (restore, or for one made on an older sha, show it read-only to copy from). Each draft records the editor instance that wrote it, and an editor only deletes its own. Quitting deletes it, except after a commit failed because the file changed upstream. When a failed commit can't leave the edits in a draft (file deleted upstream, drafts off, storage full), they're shown at once in the same read-only textarea to copy. With text to copy, the bar takes most of the screen (all of it before the editor exists) and uses the editor's font
 - Pure logic lives in `blob-route.ts` and `drafts.ts` and is unit tested
 
+### Text size (`ui-scale.ts`)
+- ⚙ settings has a **Text size** dropdown (90/100/110/125/150%, issue #13), saved per device as `metabrowse:uiScale` (absent = 100%) and applied in `main.ts` before either route renders, so the file editor follows it too
+- Deliberately its own key, not notehub's `notehub:uiScale`, though the apps share an origin (Les, 2026-12-24: unify only if experience asks for it)
+- Scales the root `font-size`; the stylesheet is `rem`/`em`, so keep new sizes off `px`. Form controls get a `0.8333rem` default (the browser's 13.33px at 100%)
+- Narrow layouts: link text uses `overflow-wrap: anywhere` (long bare URLs), pills wrap inside themselves only when longer than a row, and the search input can shrink so the Global toggle stays visible
+- Settings has a **Back** button when already connected, so changing the text size doesn't force a reconnect
+
 ### Supporting Modules
 - **`github.ts`** — GitHub API client (token validation, tree fetching, content retrieval)
 - **`favicon.ts`** — Fetches and caches favicons for external links via localStorage
